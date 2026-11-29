@@ -4,128 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FizzTrade Live Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%237a1424%22/%3E%3Ccircle cx=%2211%22 cy=%2210%22 r=%224%22 fill=%22%23ffffff66%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a working trade-desk app, calm and exact, clearly live.
-   IDEA: a warehouse control board — each partner's stock as fill bars on crates.
-   PICTURE: three warehouse cards with live stock bars plus a moving stock line.
-   COLOUR and TYPE: white ground, cola maroon band, lemon accent, ice blue support; Archivo + Inter.
-   LAYOUT: top bar, maroon KPI band, board + live feed, orders, ledger + new order form. */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f0c0d);--ink:light-dark(#141214,#f3eeee);--mute:light-dark(#5d5759,#b3a9ab);
---line:light-dark(#e6e1e2,#2c2426);--card:light-dark(#fbf9f9,#191416);
---cola:#7a1424;--cola2:light-dark(#7a1424,#4a0c16);--lemon:#f5c518;--ice:light-dark(#dff1fb,#11303d);--iceInk:light-dark(#0d4a66,#9fd8f2);
---warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b4a,#7fd8a8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
-h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
-h2{font-size:22px;font-weight:700;margin-bottom:14px}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
-.logo{font:800 20px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
-.logo i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6 0 18%,transparent 19%),var(--cola);display:inline-block}
-.live{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--mute);margin-left:auto}
-.dot{width:10px;height:10px;border-radius:50%;background:#e23b3b;box-shadow:0 0 0 0 #e23b3b88;animation:pulse 1.6s infinite}
-.paused .dot{background:var(--mute);animation:none}
-@keyframes pulse{70%{box-shadow:0 0 0 10px #e23b3b00}100%{box-shadow:0 0 0 0 #e23b3b00}}
-@media(prefers-reduced-motion:reduce){.dot{animation:none}.bar b{transition:none!important}}
-button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
-button{cursor:pointer;font-weight:600}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
-.btn-p{background:var(--cola);color:#fff;border-color:var(--cola)}
-.hero{background:var(--cola2);color:#fff}
-.hero p{margin:10px 0 0;color:#f4dfe2;max-width:62ch}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-top:24px;background:#ffffff30;border-radius:14px;overflow:hidden}
-.kpi{background:var(--cola2);padding:14px 16px}
-.kpi span{display:block;font-size:13px;color:#f4dfe2}
-.kpi strong{font:700 clamp(22px,3vw,30px) Archivo,sans-serif;white-space:nowrap}
-.kpi em{font-style:normal;font-size:13px;color:var(--lemon);white-space:nowrap}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
-.tabs button{flex:none}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.wh{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.wh h3{font-size:18px}
-.wh small{color:var(--mute);font-size:13px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 10px;align-items:center;margin-top:9px;font-size:14px}
-.row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{grid-column:1/-1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
-.bar b{display:block;height:100%;background:var(--cola);border-radius:5px;transition:width .8s ease}
-.low .bar b{background:var(--warn)}.low .n{color:var(--warn);font-weight:600}
-.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--ice);color:var(--iceInk);white-space:nowrap}
-.tag.w{background:#b3261e22;color:var(--warn)}.tag.g{background:#1d6b4a22;color:var(--ok)}.tag.y{background:#f5c51833;color:light-dark(#6b5200,#f5d867)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.fig{position:relative;min-height:150px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.feed{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
-.feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
-.feed time{color:var(--mute);font-variant-numeric:tabular-nums}
-.feed li.new{animation:flash 1.2s}
-@keyframes flash{from{background:#f5c51840}}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:8px 8px}
-td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
-td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-form{display:grid;gap:12px}
-label{display:grid;gap:4px;font-size:14px;font-weight:500}
-.note{font-size:13px;color:var(--mute);margin-top:22px}
-pre,.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
 <header class="top">
   <div class="logo"><i></i>FizzTrade</div>
-  <span class="tag">Bristol trade desk</span>
-  <span class="live" id="live"><span class="dot"></span><span id="clock">Live</span></span>
+  <nav class="nav" aria-label="Sections">
+    <a href="#map">Live map</a><a href="#stock">Stock</a><a href="#insights">Insights</a><a href="#orders">Orders</a><a href="#accounts">Accounts</a>
+  </nav>
+  <span class="live" id="live"><span class="dot"></span><span id="clock">Connecting…</span></span>
+  <button id="heat" type="button" class="chip-btn">Heatwave scenario</button>
   <button id="pause" type="button">Pause live</button>
 </header>
 
 <section class="band hero">
   <div class="wrap">
-    <h1 id="headline">Live stock and trade across 3 Bristol partners</h1>
-    <p>Every sale, dispatch and delivery from your partner warehouses updates here as it happens.</p>
+    <h1>Live stock, trucks and trade across 3 Bristol partners</h1>
+    <p>Every sale, dispatch and delivery from partner warehouses appears here the moment it happens, with weather-driven demand forecasts and automatic reorder suggestions.</p>
     <div class="kpis" id="kpis"></div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <div class="tabs" id="tabs" role="group" aria-label="Filter by company"></div>
-    <div class="grid">
-      <div>
-        <h2>Warehouse stock (cases)</h2>
-        <div class="board" id="board"></div>
-        <div class="panel" style="margin-top:14px">
-          <strong>Total stock, last few minutes</strong>
-          <div class="fig" id="fig"><svg id="spark" role="img" aria-label="Total stock over time"></svg></div>
-        </div>
+<section class="band" id="map">
+  <div class="wrap mapgrid">
+    <div>
+      <div class="head">
+        <h2>Live operations map</h2>
+        <div class="layers" id="layers" role="group" aria-label="Map layers"></div>
       </div>
+      <div class="mapbox"><div id="leaf"></div>
+        <div class="legend"><span><i class="lg k-wh"></i>Warehouse</span><span><i class="lg k-cu"></i>Customer</span><span><i class="lg k-su"></i>Supplier</span><span><i class="lg k-ti"></i>Inbound truck</span><span><i class="lg k-to"></i>Outbound truck</span></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="panel weather" id="weather"></div>
       <div class="panel">
         <h2>Live activity</h2>
         <ul class="feed" id="feed" aria-live="polite"></ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band" id="stock" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Warehouse stock (cases)</h2><a class="btn-link" href="/api/export/stock.csv">Export stock CSV</a></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter by company"></div>
+    <div class="board" id="board"></div>
+    <div class="panel" style="margin-top:14px">
+      <strong>Total stock, last few minutes</strong>
+      <div class="fig" id="fig"><svg id="spark" role="img" aria-label="Total stock over time"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="insights">
+  <div class="wrap">
+    <h2 class="big">Insights</h2>
+    <div class="ins">
+      <div class="panel">
+        <h3>5-day demand outlook</h3>
+        <p class="sub" id="outSub"></p>
+        <div id="outlook"></div>
+      </div>
+      <div class="panel">
+        <h3>Smart reorder suggestions</h3>
+        <p class="sub">Lines under the low-stock level, topped up to 400 cases after counting stock already on the way.</p>
+        <div id="reorder"></div>
+      </div>
+      <div class="panel">
+        <h3>Sales today by product</h3>
+        <div id="byProduct"></div>
+        <h3 style="margin-top:18px">By partner</h3>
+        <div id="byCompany"></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" id="orders">
   <div class="wrap">
-    <h2>Orders and shipments</h2>
+    <div class="head"><h2>Orders and shipments</h2><a class="btn-link" href="/api/export/orders.csv">Export orders CSV</a></div>
     <table class="stack">
-      <thead><tr><th>Order</th><th>Company</th><th>Type</th><th>Product</th><th class="r">Cases</th><th class="r">Value</th><th>Status</th></tr></thead>
-      <tbody id="orders"></tbody>
+      <thead><tr><th>Order</th><th>Company</th><th>Type</th><th>Product</th><th>Route</th><th class="r">Cases</th><th class="r">Value</th><th>Status</th></tr></thead>
+      <tbody id="orderRows"></tbody>
     </table>
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" id="accounts" style="padding-top:0">
   <div class="wrap two">
     <div>
       <h2>Partner accounts</h2>
@@ -137,7 +108,7 @@ pre,.scroll{overflow-x:auto}
     <div class="panel">
       <h2>New trade</h2>
       <form id="form">
-        <label>Company<select id="fCo"></select></label>
+        <label>Warehouse<select id="fCo"></select></label>
         <label>Type<select id="fType"><option value="in">Buy in (stock arrives)</option><option value="out">Sell out (stock leaves)</option></select></label>
         <label>Product<select id="fPr"></select></label>
         <label>Cases<input id="fQty" type="number" min="1" max="2000" value="60" inputmode="numeric"></label>
@@ -146,9 +117,13 @@ pre,.scroll{overflow-x:auto}
       </form>
     </div>
   </div>
-  <p class="wrap note">Demo with sample companies, products and figures, stored in a live database. Background activity is simulated to show how live monitoring works. <button type="button" id="reset" style="min-height:36px;font-size:14px;margin-left:6px">Reset demo data</button></p>
+  <p class="wrap note">Demo with sample companies, customers and figures, stored in a live database. Background activity is simulated to show live monitoring; Bristol weather is real when available.
+    <button type="button" id="reset" class="small">Reset demo data</button></p>
 </section>
 
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
